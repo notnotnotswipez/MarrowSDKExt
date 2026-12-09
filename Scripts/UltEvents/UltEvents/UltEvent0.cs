@@ -1,4 +1,4 @@
-// UltEvents // Copyright 2021 Kybernetik //
+// UltEvents // https://kybernetik.com.au/ultevents // Copyright 2021-2025 Kybernetik //
 
 using System;
 using UnityEngine;
@@ -8,8 +8,8 @@ using Object = UnityEngine.Object;
 namespace UltEvents
 {
     /// <summary>
-    /// Allows you to expose the add and remove methods of an <see cref="UltEvent"/> without exposing the rest of its
-    /// members such as the ability to invoke it.
+    /// Allows you to expose the add and remove methods of an <see cref="UltEvent"/>
+    /// without exposing the rest of its members such as the ability to invoke it.
     /// </summary>
     public interface IUltEvent : IUltEventBase
     {
@@ -21,22 +21,30 @@ namespace UltEvents
         /// </summary>
         event Action DynamicCalls;
 
+        /// <summary>
+        /// Invokes all <see cref="UltEvent.PersistentCalls"/> then all <see cref="DynamicCalls"/>.
+        /// </summary>
+        void Invoke();
+
         /************************************************************************************************************************/
     }
 
-    /// <summary>
-    /// A serializable event with no parameters which can be viewed and configured in the inspector.
-    /// <para></para>
-    /// This is a more versatile and user friendly implementation than <see cref="UnityEvent"/>.
-    /// </summary>
+    /// <summary>A serializable event with no parameters which can be viewed and configured in the inspector.</summary>
+    /// <remarks>This is a more versatile and user friendly implementation than <see cref="UnityEvent"/>.</remarks>
     [Serializable]
-    public sealed class UltEvent : UltEventBase, IUltEvent
+    public class UltEvent : UltEventBase, IUltEvent
     {
         /************************************************************************************************************************/
         #region Fields and Properties
         /************************************************************************************************************************/
 
-        public override int ParameterCount { get { return 0; } }
+        /// <inheritdoc/>
+        public override int ParameterCount
+            => 0;
+
+        /// <inheritdoc/>
+        public override Type GetParameterType(int index)
+            => throw new InvalidOperationException($"Parameterless {nameof(UltEvent)} has no parameters.");
 
         /************************************************************************************************************************/
 
@@ -46,14 +54,8 @@ namespace UltEvents
         /// </summary>
         public event Action PersistentCalls
         {
-            add
-            {
-                AddPersistentCall(value);
-            }
-            remove
-            {
-                RemovePersistentCall(value);
-            }
+            add => AddPersistentCall(value);
+            remove => RemovePersistentCall(value);
         }
 
         /************************************************************************************************************************/
@@ -83,8 +85,8 @@ namespace UltEvents
         /// </summary>
         protected override Delegate DynamicCallsBase
         {
-            get { return _DynamicCalls; }
-            set { _DynamicCalls = value as Action; }
+            get => _DynamicCalls;
+            set => _DynamicCalls = value as Action;
         }
 
         /************************************************************************************************************************/
@@ -94,47 +96,46 @@ namespace UltEvents
         /************************************************************************************************************************/
 
         /// <summary>
-        /// Ensures that `e` isn't null and adds `method` to its <see cref="PersistentCalls"/> (if in Edit Mode) or
+        /// Ensures that `ultEvent` isn't null and adds `method` to its <see cref="PersistentCalls"/> (if in Edit Mode) or
         /// <see cref="DynamicCalls"/> (in Play Mode and at runtime).
         /// </summary>
-        public static UltEvent operator +(UltEvent e, Action method)
+        public static UltEvent operator +(UltEvent ultEvent, Action method)
         {
-            if (e == null)
-                e = new UltEvent();
+            ultEvent ??= new UltEvent();
 
 #if UNITY_EDITOR
             if (!UnityEditor.EditorApplication.isPlaying && method.Target is Object)
             {
-                e.PersistentCalls += method;
-                return e;
+                ultEvent.PersistentCalls += method;
+                return ultEvent;
             }
 #endif
 
-            e.DynamicCalls += method;
-            return e;
+            ultEvent.DynamicCalls += method;
+            return ultEvent;
         }
 
         /************************************************************************************************************************/
 
         /// <summary>
-        /// If `e` isn't null, this method removes `method` from its <see cref="PersistentCalls"/> (if in Edit Mode) or
+        /// If `ultEvent` isn't null, this method removes `method` from its <see cref="PersistentCalls"/> (if in Edit Mode) or
         /// <see cref="DynamicCalls"/> (in Play Mode and at runtime).
         /// </summary>
-        public static UltEvent operator -(UltEvent e, Action method)
+        public static UltEvent operator -(UltEvent ultEvent, Action method)
         {
-            if (e == null)
+            if (ultEvent == null)
                 return null;
 
 #if UNITY_EDITOR
             if (!UnityEditor.EditorApplication.isPlaying && method.Target is Object)
             {
-                e.PersistentCalls -= method;
-                return e;
+                ultEvent.PersistentCalls -= method;
+                return ultEvent;
             }
 #endif
 
-            e.DynamicCalls -= method;
-            return e;
+            ultEvent.DynamicCalls -= method;
+            return ultEvent;
         }
 
         /************************************************************************************************************************/
@@ -147,61 +148,46 @@ namespace UltEvents
         {
             if (method != null)
             {
-                var e = new UltEvent();
-                e += method;
-                return e;
+                var ultEvent = new UltEvent();
+                ultEvent += method;
+                return ultEvent;
             }
             else return null;
         }
 
         /************************************************************************************************************************/
 
-        /// <summary>Ensures that `e` isn't null and adds `method` to its <see cref="DynamicCalls"/>.</summary>
-        public static void AddDynamicCall(ref UltEvent e, Action method)
+        /// <summary>Ensures that `ultEvent` isn't null and adds `method` to its <see cref="DynamicCalls"/>.</summary>
+        public static void AddDynamicCall(ref UltEvent ultEvent, Action method)
         {
-            if (e == null)
-                e = new UltEvent();
+            ultEvent ??= new UltEvent();
 
-            e.DynamicCalls += method;
+            ultEvent.DynamicCalls += method;
         }
 
-        /// <summary>If `e` isn't null, this method removes `method` from its <see cref="DynamicCalls"/>.</summary>
-        public static void RemoveDynamicCall(ref UltEvent e, Action method)
+        /// <summary>If `ultEvent` isn't null, this method removes `method` from its <see cref="DynamicCalls"/>.</summary>
+        public static void RemoveDynamicCall(ref UltEvent ultEvent, Action method)
         {
-            if (e != null)
-                e.DynamicCalls -= method;
+            if (ultEvent != null)
+                ultEvent.DynamicCalls -= method;
         }
 
         /************************************************************************************************************************/
         #endregion
         /************************************************************************************************************************/
 
-#if UNITY_EDITOR
-        /// <summary>[Editor-Only] The types of each of this event's parameters.</summary>
-        public override Type[] ParameterTypes { get { return Type.EmptyTypes; } }
-#endif
-
-        /************************************************************************************************************************/
-
-        /// <summary>
-        /// Invokes all <see cref="PersistentCalls"/> then all <see cref="DynamicCalls"/>.
-        /// <para></para>
-        /// See also: <seealso cref="InvokeSafe"/> and <seealso cref="UltEventUtils.InvokeX(UltEvent)"/>.
-        /// </summary>
+        /// <inheritdoc/>
         public void Invoke()
         {
             InvokePersistentCalls();
-            if (_DynamicCalls != null)
-                _DynamicCalls();
+            _DynamicCalls?.Invoke();
         }
 
         /************************************************************************************************************************/
 
         /// <summary>
-        /// Invokes all <see cref="PersistentCalls"/> then all <see cref="DynamicCalls"/> inside a try/catch block
-        /// which logs any exceptions that are thrown.
-        /// <para></para>
-        /// See also: <seealso cref="Invoke"/> and <seealso cref="UltEventUtils.InvokeX(UltEvent)"/>.
+        /// Invokes all <see cref="PersistentCalls"/> then all <see cref="DynamicCalls"/>
+        /// inside a try/catch block which logs any exceptions that are thrown.
         /// </summary>
         public void InvokeSafe()
         {
@@ -209,9 +195,9 @@ namespace UltEvents
             {
                 Invoke();
             }
-            catch (Exception ex)
+            catch (Exception exception)
             {
-                Debug.LogException(ex);
+                Debug.LogException(exception);
             }
         }
 

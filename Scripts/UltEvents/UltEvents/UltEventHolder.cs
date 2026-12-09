@@ -37,6 +37,14 @@ namespace UltEvents
                 _Event.Invoke();
         }
 
+        //Added by Cam
+        /// <summary>Invoked the <see cref="Event"/> if the input condition is true.</summary>
+        public virtual void InvokeIf(bool condition)
+        {
+            if(condition)
+                Invoke();
+        }
+
         /************************************************************************************************************************/
     }
 }

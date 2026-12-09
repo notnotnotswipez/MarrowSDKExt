@@ -1,13 +1,11 @@
-// UltEvents // Copyright 2021 Kybernetik //
+// UltEvents // https://kybernetik.com.au/ultevents // Copyright 2021-2025 Kybernetik //
 
 using System;
 using UnityEngine;
 
 namespace UltEvents
 {
-    /// <summary>
-    /// Stores arrays of various sizes so they can be reused without garbage collection.
-    /// </summary>
+    /// <summary>Stores arrays of various sizes so they can be reused without garbage collection.</summary>
     public static class ArrayCache<T>
     {
         /************************************************************************************************************************/

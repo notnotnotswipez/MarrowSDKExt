@@ -608,7 +608,6 @@ namespace SLZ.Utilities
                         CreateStaticFixtureBase(Vector3.zero, dropmode, dropTarget, instantiation, draggedFixture, parentfordraggedobjects);
                     }
 
-                    Debug.Log("Fixture Case 1");
                     return;
                 }
 
@@ -622,7 +621,6 @@ namespace SLZ.Utilities
                         CreateStaticFixtureBase(Vector3.zero, dropmode, dropTarget, instantiation, draggedFixture, parentfordraggedobjects);
                     }
 
-                    Debug.Log("Fixture Case 2");
                     return;
                 }
 
@@ -638,7 +636,6 @@ namespace SLZ.Utilities
                         CreateStaticFixtureBase(Vector3.zero, dropmode, dropTarget, instantiation, draggedFixture, parentfordraggedobjects);
                     }
 
-                    Debug.Log("Fixture Case 3");
                     return;
                 }
 
@@ -659,7 +656,6 @@ namespace SLZ.Utilities
                         CreateStaticFixtureBase(Vector3.zero, dropmode, dropTarget, instantiation, draggedFixture, parentfordraggedobjects);
                     }
 
-                    Debug.Log("Fixture Case 4");
                     return;
                 }
             }

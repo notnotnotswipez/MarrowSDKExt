@@ -1,4 +1,4 @@
-// UltEvents // Copyright 2021 Kybernetik //
+// UltEvents // https://kybernetik.com.au/ultevents // Copyright 2021-2025 Kybernetik //
 
 using System;
 using System.Collections;
@@ -21,83 +21,14 @@ namespace UltEvents
         public const string DocumentationURL = "https://kybernetik.com.au/ultevents";
 
         /// <summary>The address of the API documentation.</summary>
-        public const string APIDocumentationURL = DocumentationURL + "/api/UltEvents";
+        public const string APIDocumentationURL = DocumentationURL + "/api/";
 
-        /************************************************************************************************************************/
-        #region Event Extensions
-        /************************************************************************************************************************/
-
-        /// <summary>
-        /// Calls e.Invoke if it isn't null.
-        /// <para></para>
-        /// See also: <seealso cref="UltEvent.Invoke"/> and <seealso cref="UltEvent.InvokeSafe"/>.
-        /// </summary>
-        public static void InvokeX(this UltEvent e)
-        {
-            if (e != null)
-                e.Invoke();
-        }
-
-        /************************************************************************************************************************/
-
-        /// <summary>
-        /// Calls e.Invoke if it isn't null.
-        /// <para></para>
-        /// See also: <seealso cref="UltEvent{T0}.Invoke"/> and <seealso cref="UltEvent{T0}.InvokeSafe"/>.
-        /// </summary>
-        public static void InvokeX<T0>(this UltEvent<T0> e, T0 parameter0)
-        {
-            if (e != null)
-                e.Invoke(parameter0);
-        }
-
-        /************************************************************************************************************************/
-
-        /// <summary>
-        /// Calls e.Invoke if it isn't null.
-        /// <para></para>
-        /// See also: <seealso cref="UltEvent{T0, T1}.Invoke"/> and <seealso cref="UltEvent{T0, T1}.InvokeSafe"/>.
-        /// </summary>
-        public static void InvokeX<T0, T1>(this UltEvent<T0, T1> e, T0 parameter0, T1 parameter1)
-        {
-            if (e != null)
-                e.Invoke(parameter0, parameter1);
-        }
-
-        /************************************************************************************************************************/
-
-        /// <summary>
-        /// Calls e.Invoke if it isn't null.
-        /// <para></para>
-        /// See also: <seealso cref="UltEvent{T0, T1, T2}.Invoke"/> and <seealso cref="UltEvent{T0, T1, T2}.InvokeSafe"/>.
-        /// </summary>
-        public static void InvokeX<T0, T1, T2>(this UltEvent<T0, T1, T2> e, T0 parameter0, T1 parameter1, T2 parameter2)
-        {
-            if (e != null)
-                e.Invoke(parameter0, parameter1, parameter2);
-        }
-
-        /************************************************************************************************************************/
-
-        /// <summary>
-        /// Calls e.Invoke if it isn't null.
-        /// <para></para>
-        /// See also: <seealso cref="UltEvent{T0, T1, T2, T3}.Invoke"/> and <seealso cref="UltEvent{T0, T1, T2, T3}.InvokeSafe"/>.
-        /// </summary>
-        public static void InvokeX<T0, T1, T2, T3>(this UltEvent<T0, T1, T2, T3> e, T0 parameter0, T1 parameter1, T2 parameter2, T3 parameter3)
-        {
-            if (e != null)
-                e.Invoke(parameter0, parameter1, parameter2, parameter3);
-        }
-
-        /************************************************************************************************************************/
-        #endregion
         /************************************************************************************************************************/
         #region Type Names
         /************************************************************************************************************************/
 
         private static readonly Dictionary<Type, string>
-            TypeNames = new Dictionary<Type, string>
+            TypeNames = new()
             {
                 { typeof(object), "object" },
                 { typeof(void), "void" },
@@ -118,13 +49,12 @@ namespace UltEvents
             };
 
         private static readonly Dictionary<Type, string>
-            FullTypeNames = new Dictionary<Type, string>(TypeNames);
+            FullTypeNames = new(TypeNames);
 
         /************************************************************************************************************************/
 
-        /// <summary>
-        /// Returns the name of a `type` as it would appear in C# code.
-        /// <para></para>
+        /// <summary>Returns the name of a `type` as it would appear in C# code.</summary>
+        /// <remarks>
         /// For example, typeof(List&lt;float&gt;).FullName would give you:
         /// System.Collections.Generic.List`1[[System.Single, mscorlib, Version=2.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089]]
         /// <para></para>
@@ -132,7 +62,7 @@ namespace UltEvents
         /// just List&lt;float&gt; if it is false.
         /// <para></para>
         /// Note that all returned values are stored in a dictionary to speed up repeated use.
-        /// </summary>
+        /// </remarks>
         public static string GetNameCS(this Type type, bool fullName = true)
         {
             if (type == null)
@@ -229,9 +159,7 @@ namespace UltEvents
 
         /************************************************************************************************************************/
 
-        /// <summary>
-        /// Appends the generic arguments of `type` (after skipping the specified number).
-        /// </summary>
+        /// <summary>Appends the generic arguments of `type` (after skipping the specified number).</summary>
         public static int AppendNameAndGenericArguments(StringBuilder text, Type type, bool fullName = true, int skipGenericArguments = 0)
         {
             text.Append(type.Name);
@@ -285,13 +213,14 @@ namespace UltEvents
         #region Member Names
         /************************************************************************************************************************/
 
-        /// <summary>
-        /// Returns the full name of a `member` as it would appear in C# code.
+        /// <summary>Returns the full name of a `member` as it would appear in C# code.</summary>
+        /// <remarks>
+        /// For example, passing this method info in as its own parameter would return
+        /// "<see cref="UltEventUtils"/>.GetNameCS".
         /// <para></para>
-        /// For example, passing this method info in as its own parameter would return "<see cref="UltEventUtils"/>.GetNameCS".
-        /// <para></para>
-        /// Note that when `member` is a <see cref="Type"/>, this method calls <see cref="GetNameCS(Type, bool)"/> instead.
-        /// </summary>
+        /// Note that when `member` is a <see cref="Type"/>, this method calls
+        /// <see cref="GetNameCS(Type, bool)"/> instead.
+        /// </remarks>
         public static string GetNameCS(this MemberInfo member, bool fullName = true)
         {
             if (member == null)
@@ -316,13 +245,12 @@ namespace UltEvents
 
         /************************************************************************************************************************/
 
-        /// <summary>
-        /// Appends the full name of a `member` as it would appear in C# code.
-        /// <para></para>
+        /// <summary>Appends the full name of a `member` as it would appear in C# code.</summary>
+        /// <remarks>
         /// For example, passing this method info in as its own parameter would append "<see cref="UltEventUtils"/>.AppendName".
         /// <para></para>
         /// Note that when `member` is a <see cref="Type"/>, this method calls <see cref="GetNameCS(Type, bool)"/> instead.
-        /// </summary>
+        /// </remarks>
         public static StringBuilder AppendNameCS(this StringBuilder text, MemberInfo member, bool fullName = true)
         {
             if (member == null)
@@ -357,18 +285,13 @@ namespace UltEvents
 
         /// <summary>Returns a string containing the value of each element in `collection`.</summary>
         public static string DeepToString(this IEnumerable collection, string separator)
-        {
-            if (collection == null)
-                return "null";
-            else
-                return collection.GetEnumerator().DeepToString(separator);
-        }
+            => collection == null
+            ? "null"
+            : collection.GetEnumerator().DeepToString(separator);
 
         /// <summary>Returns a string containing the value of each element in `collection` (each on a new line).</summary>
         public static string DeepToString(this IEnumerable collection)
-        {
-            return collection.DeepToString(Environment.NewLine);
-        }
+            => collection.DeepToString(Environment.NewLine);
 
         /************************************************************************************************************************/
 
@@ -436,20 +359,29 @@ namespace UltEvents
 
         /// <summary>
         /// Returns the <see cref="MemberInfo.DeclaringType"/> for constructors or <see cref="MethodInfo.ReturnType"/>
+        /// for regular methods or <see cref="FieldInfo.FieldType"/> for fields.
+        /// </summary>
+        public static Type GetReturnType(this MemberInfo member)
+            => member is MethodBase method
+            ? method.GetReturnType()
+            : member is FieldInfo field
+            ? field.FieldType
+            : null;
+
+        /// <summary>
+        /// Returns the <see cref="MemberInfo.DeclaringType"/> for constructors or <see cref="MethodInfo.ReturnType"/>
         /// for regular methods.
         /// </summary>
         public static Type GetReturnType(this MethodBase method)
-        {
-            return method.IsConstructor ? method.DeclaringType : (method as MethodInfo).ReturnType;
-        }
+            => method.IsConstructor
+            ? method.DeclaringType
+            : (method as MethodInfo).ReturnType;
 
         /************************************************************************************************************************/
 
-        /// <summary>Returns "AssemblyQualifiedName.MethodName".</summary>
-        public static string GetFullyQualifiedName(MethodBase method)
-        {
-            return method.DeclaringType.AssemblyQualifiedName + "." + method.Name;
-        }
+        /// <summary>Returns "AssemblyQualifiedName.MemberName".</summary>
+        public static string GetFullyQualifiedName(MemberInfo member)
+            => $"{member.DeclaringType.AssemblyQualifiedName}.{member.Name}";
 
         /************************************************************************************************************************/
 
@@ -522,10 +454,9 @@ namespace UltEvents
         /// Sorts `list`, maintaining the order of any elements with an identical comparison
         /// (unlike the standard <see cref="List{T}.Sort()"/> method).
         /// </summary>
-        public static void StableInsertionSort<T>(IList<T> list) where T : IComparable<T>
-        {
-            StableInsertionSort(list, (a, b) => a.CompareTo(b));
-        }
+        public static void StableInsertionSort<T>(IList<T> list)
+            where T : IComparable<T>
+            => StableInsertionSort(list, (a, b) => a.CompareTo(b));
 
         /************************************************************************************************************************/
 
@@ -539,7 +470,7 @@ namespace UltEvents
                 case 0: return "1st";
                 case 1: return "2nd";
                 case 2: return "3rd";
-                default: return index + "th";
+                default: return $"{index + 1}th";
             }
         }
 

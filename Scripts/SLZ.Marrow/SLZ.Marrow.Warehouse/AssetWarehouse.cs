@@ -837,9 +837,8 @@ namespace SLZ.Marrow.Warehouse
         {
             if (TryGetPallet(barcode, out var pallet) && palletManifests.TryGetValue((Barcode)barcode, out var palletManifest))
             {
-                string palletPath = Path.GetDirectoryName(palletManifest.CatalogPath);
                 UnloadPallet(pallet);
-                LoadPalletFromFolderAsync(palletPath, true).Forget();
+                LoadPalletFromFolderAsync(palletManifest.PalletPath, true).Forget();
             }
         }
 
@@ -1345,7 +1344,11 @@ namespace SLZ.Marrow.Warehouse
             {
                 string catalogName = string.IsNullOrEmpty(customCatalog) ? pallet.Barcode.ID : customCatalog;
                 string catalogPath = palletPath.Replace($"{pallet.Barcode}.pallet.json", $"catalog_{catalogName}.json");
-                catalogPath = catalogPath.Replace($"pallet.json", $"catalog_{catalogName}.json");
+                if (Path.GetFileName(catalogPath) == "pallet.json")
+                {
+                    catalogPath = Path.Combine(Path.GetDirectoryName(catalogPath), $"catalog_{catalogName}.json");
+                }
+
                 WarehousePathResolver.EnsureValidPath(ref catalogPath);
                 bool catalogExists = false;
 #if !UNITY_EDITOR && UNITY_ANDROID

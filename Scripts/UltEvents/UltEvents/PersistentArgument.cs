@@ -1,4 +1,4 @@
-// UltEvents // Copyright 2021 Kybernetik //
+// UltEvents // https://kybernetik.com.au/ultevents // Copyright 2021-2025 Kybernetik //
 
 using System;
 using UnityEngine;
@@ -144,12 +144,14 @@ namespace UltEvents
         /// <summary>The type identifier of this argument.</summary>
         public PersistentArgumentType Type
         {
-            get { return _Type; }
+            get => _Type;
             internal set
             {
                 _Int = 0;
                 _X = _Y = _Z = _W = 0;
-                _String = "";
+                //Changed by Cam - Serializing incorrectly
+                if (_Type == PersistentArgumentType.String)
+                    _String = "";
                 _Object = null;
                 _Type = value;
                 _HasSystemType = false;
@@ -159,9 +161,7 @@ namespace UltEvents
 
         /************************************************************************************************************************/
 
-        /// <summary>
-        /// The <see cref="System.Type"/> of this argument.
-        /// </summary>
+        /// <summary>The <see cref="System.Type"/> of this argument.</summary>
         public Type SystemType
         {
             get
@@ -179,9 +179,7 @@ namespace UltEvents
             internal set
             {
                 // Can't pass _String and _Int in directly because setting the Type clears them.
-                string assemblyQualifiedName;
-                int linkIndex;
-                Type = GetArgumentType(value, out assemblyQualifiedName, out linkIndex);
+                Type = GetArgumentType(value, out var assemblyQualifiedName, out var linkIndex);
                 _String = assemblyQualifiedName;
                 _Int = linkIndex;
                 _HasSystemType = true;
@@ -534,7 +532,7 @@ namespace UltEvents
 
                         default:
                             throw new InvalidOperationException(
-                       "Invalid " + Names.PersistentArgument.Full.Type + ": " + _Type);
+                                $"Invalid {Names.PersistentArgument.Full.Type}: {_Type}");
                     }
                 }
 
@@ -564,7 +562,7 @@ namespace UltEvents
 
                     default:
                         throw new InvalidOperationException(
-                   "Invalid " + Names.PersistentArgument.Full.Type + ": " + _Type);
+                            $"Invalid {Names.PersistentArgument.Full.Type}: {_Type}");
                 }
 
                 _Value = value;
@@ -581,7 +579,8 @@ namespace UltEvents
         private void AssertType(PersistentArgumentType type)
         {
             if (_Type != type)
-                throw new InvalidOperationException(Names.PersistentArgument.Full.Type + " is " + _Type + " but should be " + type);
+                throw new InvalidOperationException(
+                    $"{Names.PersistentArgument.Full.Type} is {_Type} but should be {type}");
         }
 
         /************************************************************************************************************************/
@@ -596,11 +595,120 @@ namespace UltEvents
         /************************************************************************************************************************/
 
         /// <summary>
+        /// Sets this argument to use
+        /// <see cref="PersistentArgumentType.Parameter"/> or
+        /// <see cref="PersistentArgumentType.ReturnValue"/>.
+        /// </summary>
+        /// <remarks>The specified `ultEvent` must be the one containing this argument.</remarks>
+        public void LinkTo(
+            UltEventBase ultEvent,
+            PersistentArgumentType linkType,
+            int linkIndex)
+        {
+            switch (linkType)
+            {
+                case PersistentArgumentType.Parameter:
+                    LinkToParameter(ultEvent, linkIndex);
+                    break;
+
+                case PersistentArgumentType.ReturnValue:
+                    LinkToReturnValue(ultEvent, linkIndex);
+                    break;
+
+                default:
+                    throw new InvalidOperationException(
+                        $"Invalid {nameof(PersistentArgumentType)}:" +
+                        $" only {nameof(PersistentArgumentType.Parameter)}" +
+                        $" and {nameof(PersistentArgumentType.ReturnValue)}" +
+                        $" are allowed by {nameof(LinkTo)}.");
+            }
+        }
+
+        /// <summary>Sets this argument to use <see cref="PersistentArgumentType.Parameter"/>.</summary>
+        /// <remarks>The specified `ultEvent` must be the one containing this argument.</remarks>
+        public void LinkToParameter(
+            UltEventBase ultEvent,
+            int parameterIndex)
+        {
+            var linkSystemType = ultEvent.GetParameterType(parameterIndex);
+            LinkTo(PersistentArgumentType.Parameter, parameterIndex, linkSystemType);
+        }
+
+        /// <summary>Sets this argument to use <see cref="PersistentArgumentType.ReturnValue"/>.</summary>
+        /// <remarks>The specified `ultEvent` must be the one containing this argument.</remarks>
+        public void LinkToReturnValue(
+            UltEventBase ultEvent,
+            PersistentCall call)
+            => LinkTo(
+                PersistentArgumentType.ReturnValue,
+                ultEvent.PersistentCallsList.IndexOf(call),
+                call.GetReturnType());
+
+        /// <summary>Sets this argument to use <see cref="PersistentArgumentType.ReturnValue"/>.</summary>
+        /// <remarks>The specified `ultEvent` must be the one containing this argument.</remarks>
+        public void LinkToReturnValue(
+            UltEventBase ultEvent,
+            int callIndex)
+        {
+            var linkSystemType = ultEvent.PersistentCallsList[callIndex].GetReturnType();
+            LinkTo(PersistentArgumentType.ReturnValue, callIndex, linkSystemType);
+        }
+
+        /// <summary>
+        /// Sets this argument to use
+        /// <see cref="PersistentArgumentType.Parameter"/> or
+        /// <see cref="PersistentArgumentType.ReturnValue"/>.
+        /// </summary>
+        /// <remarks>The specified `ultEvent` must be the one containing this argument.</remarks>
+        public void LinkTo(
+            PersistentArgumentType linkType,
+            int linkIndex,
+            Type linkSystemType)
+        {
+            var argumentType = Type;
+            Type = linkType;
+            _Int = linkIndex;
+
+            switch (argumentType)
+            {
+                case PersistentArgumentType.Bool:
+                case PersistentArgumentType.String:
+                case PersistentArgumentType.Int:
+                case PersistentArgumentType.Float:
+                case PersistentArgumentType.Vector2:
+                case PersistentArgumentType.Vector3:
+                case PersistentArgumentType.Vector4:
+                case PersistentArgumentType.Quaternion:
+                case PersistentArgumentType.Color:
+                case PersistentArgumentType.Color32:
+                case PersistentArgumentType.Rect:
+                    _X = (float)argumentType;
+                    break;
+
+                case PersistentArgumentType.Enum:
+                case PersistentArgumentType.Object:
+                case PersistentArgumentType.Parameter:
+                case PersistentArgumentType.ReturnValue:
+                    break;
+
+                default:
+                    throw new InvalidOperationException(
+                        $"Invalid {Names.PersistentArgument.Full.Type}: {argumentType}");
+            }
+        }
+
+        /************************************************************************************************************************/
+
+        /// <summary>
         /// Returns the <see cref="System.Type"/> associated with the specified <see cref="PersistentArgumentType"/>.
         /// <para></para>
-        /// If the `type` can be inherited (such as an Enum or Object), the `assemblyQualifiedName` will be used to get the type.
+        /// If the `type` can be inherited (such as an Enum or Object),
+        /// the `assemblyQualifiedName` will be used to get the type.
         /// </summary>
-        public static Type GetArgumentType(PersistentArgumentType type, float secondaryType, string assemblyQualifiedName)
+        public static Type GetArgumentType(
+            PersistentArgumentType type,
+            float secondaryType,
+            string assemblyQualifiedName)
         {
             switch (type)
             {
@@ -636,12 +744,29 @@ namespace UltEvents
             }
         }
 
+        /************************************************************************************************************************/
+
+#if UNITY_EDITOR
+        /// <summary>[Editor-Only] A delegate type for <see cref="TryGetLinkable"/>.</summary>
+        public delegate bool TryGetLinkableDelegate(
+            Type type,
+            out int linkIndex,
+            out PersistentArgumentType linkType);
+
+        /// <summary>[Editor-Only] A delegate type for accessing linkable values from the Inspector.</summary>
+        public static TryGetLinkableDelegate TryGetLinkable { get; set; }
+#endif
+
         /// <summary>
         /// Returns the <see cref="PersistentArgumentType"/> associated with the specified <see cref="System.Type"/>.
         /// <para></para>
-        /// If the `type` can be inherited (such as an Enum or Object), the `assemblyQualifiedName` will be assigned as well (otherwise null).
+        /// If the `type` can be inherited (such as an Enum or Object),
+        /// the `assemblyQualifiedName` will be assigned as well (otherwise null).
         /// </summary>
-        public static PersistentArgumentType GetArgumentType(Type type, out string assemblyQualifiedName, out int linkIndex)
+        public static PersistentArgumentType GetArgumentType(
+            Type type,
+            out string assemblyQualifiedName,
+            out int linkIndex)
         {
             linkIndex = 0;
             assemblyQualifiedName = null;
@@ -676,8 +801,8 @@ namespace UltEvents
                 assemblyQualifiedName = type.AssemblyQualifiedName;
 
 #if UNITY_EDITOR
-                PersistentArgumentType linkType;
-                if (Editor.DrawerState.Current.TryGetLinkable(type, out linkIndex, out linkType))
+                if (TryGetLinkable != null &&
+                    TryGetLinkable(type, out linkIndex, out var linkType))
                     return linkType;
 #endif
 
@@ -690,23 +815,20 @@ namespace UltEvents
         /// <summary>Creates an exact copy of this argument.</summary>
         public PersistentArgument Clone()
         {
-#pragma warning disable IDE0017 // Simplify object initialization
-            var clone = new PersistentArgument();
-#pragma warning restore IDE0017 // Simplify object initialization
-
-            clone._Type = _Type;
-            clone._Int = _Int;
-            clone._String = _String;
-            clone._X = _X;
-            clone._Y = _Y;
-            clone._Z = _Z;
-            clone._W = _W;
-            clone._Object = _Object;
-            clone._SystemType = _SystemType;
-            clone._HasSystemType = _HasSystemType;
-            clone._Value = _Value;
-
-            return clone;
+            return new()
+            {
+                _Type = _Type,
+                _Int = _Int,
+                _String = _String,
+                _X = _X,
+                _Y = _Y,
+                _Z = _Z,
+                _W = _W,
+                _Object = _Object,
+                _SystemType = _SystemType,
+                _HasSystemType = _HasSystemType,
+                _Value = _Value,
+            };
         }
 
         /************************************************************************************************************************/
@@ -717,7 +839,7 @@ namespace UltEvents
             switch (_Type)
             {
                 case PersistentArgumentType.None:
-                    return Names.PersistentArgument.Class + ": Type=None";
+                    return $"{Names.PersistentArgument.Class}: Type=None";
                 case PersistentArgumentType.Bool:
                 case PersistentArgumentType.String:
                 case PersistentArgumentType.Int:
@@ -731,13 +853,13 @@ namespace UltEvents
                 case PersistentArgumentType.Color32:
                 case PersistentArgumentType.Rect:
                 case PersistentArgumentType.Object:
-                    return Names.PersistentArgument.Class + ": SystemType=" + SystemType + ", Value=" + Value;
+                    return $"{Names.PersistentArgument.Class}: SystemType={SystemType}, Value={Value}";
                 case PersistentArgumentType.Parameter:
-                    return Names.PersistentArgument.Class + ": SystemType=" + SystemType + ", Value=Parameter" + ParameterIndex;
+                    return $"{Names.PersistentArgument.Class}: SystemType={SystemType}, Value=Parameter{ParameterIndex}";
                 case PersistentArgumentType.ReturnValue:
-                    return Names.PersistentArgument.Class + ": SystemType=" + SystemType + ", Value=ReturnValue" + ReturnedValueIndex;
+                    return $"{Names.PersistentArgument.Class}: SystemType={SystemType}, Value=Return{ReturnedValueIndex}";
                 default:
-                    Debug.LogWarning("Unhandled " + Names.PersistentArgumentType);
+                    Debug.LogWarning($"Unhandled {Names.PersistentArgumentType}: {_Type}");
                     return base.ToString();
             }
         }

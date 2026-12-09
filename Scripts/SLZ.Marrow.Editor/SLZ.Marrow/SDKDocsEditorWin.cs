@@ -473,28 +473,6 @@ namespace SLZ.Marrow
                 ZoneCreateLinkOverlayToolbar.DoWithInstances(instance => instance.displayed = true);
                 ZoneCreateLinkOverlayToolbar.DoWithInstances(instance => instance.collapsed = false);
             };
-            Button docsSpawnersOverlayButton = rootVisualElement.Q<Button>("docsSpawnersOverlayButton");
-            docsSpawnersOverlayButton.clickable.clicked += () =>
-            {
-                AWSpawnerOverlayToolbar.DoWithInstances(instance => instance.displayed = true);
-                AWSpawnerOverlayToolbar.DoWithInstances(instance => instance.collapsed = false);
-            };
-            Button docsSpawnersAWSpawnOverlayButton = rootVisualElement.Q<Button>("docsSpawnersAWSpawnOverlayButton");
-            docsSpawnersAWSpawnOverlayButton.clickable.clicked += () =>
-            {
-                AWSpawnerOverlayToolbar.DoWithInstances(instance => instance.displayed = true);
-                AWSpawnerOverlayToolbar.DoWithInstances(instance => instance.collapsed = false);
-            };
-            Button docsSpawnersWindowButton = rootVisualElement.Q<Button>("docsSpawnersWindowButton");
-            docsSpawnersWindowButton.clickable.clicked += () =>
-            {
-                AWSpawnerEditorWin.ShowAWSpawnerWindowEditor();
-            };
-            Button docsSpawnersAWSpawnWindowButton = rootVisualElement.Q<Button>("docsSpawnersAWSpawnWindowButton");
-            docsSpawnersAWSpawnWindowButton.clickable.clicked += () =>
-            {
-                AWSpawnerEditorWin.ShowAWSpawnerWindowEditor();
-            };
             Button docsSurfaceDataPainterOverlayButton = rootVisualElement.Q<Button>("docsSurfaceDataPainterOverlayButton");
             docsSurfaceDataPainterOverlayButton.clickable.clicked += () =>
             {

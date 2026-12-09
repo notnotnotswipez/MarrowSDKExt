@@ -1,4 +1,4 @@
-// UltEvents // Copyright 2021 Kybernetik //
+// UltEvents // https://kybernetik.com.au/ultevents // Copyright 2021-2025 Kybernetik //
 
 namespace UltEvents
 {
@@ -47,7 +47,7 @@ namespace UltEvents
             public const string
                 Target = "_Target";
             public const string
-                MethodName = "_MethodName";
+                MemberName = "_MethodName";
             public const string
                 PersistentArguments = "_PersistentArguments";
         }

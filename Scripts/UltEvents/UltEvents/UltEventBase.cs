@@ -1,4 +1,4 @@
-// UltEvents // Copyright 2021 Kybernetik //
+// UltEvents // https://kybernetik.com.au/ultevents // Copyright 2021-2025 Kybernetik //
 
 using System;
 using System.Collections.Generic;
@@ -10,8 +10,8 @@ using UnityEngine.Events;
 namespace UltEvents
 {
     /// <summary>
-    /// Allows you to expose the add and remove methods of an <see cref="UltEvent"/> without exposing the rest of its
-    /// members such as the ability to invoke it.
+    /// Allows you to expose the add and remove methods of an <see cref="UltEvent"/>
+    /// without exposing the rest of its members such as the ability to invoke it.
     /// </summary>
     public interface IUltEventBase
     {
@@ -26,11 +26,8 @@ namespace UltEvents
         /************************************************************************************************************************/
     }
 
-    /// <summary>
-    /// A serializable event which can be viewed and configured in the inspector.
-    /// <para></para>
-    /// This is a more versatile and user friendly implementation than <see cref="UnityEvent"/>.
-    /// </summary>
+    /// <summary>A serializable event which can be viewed and configured in the inspector.</summary>
+    /// <remarks>This is a more versatile and user friendly implementation than <see cref="UnityEvent"/>.</remarks>
     [Serializable]
     public abstract class UltEventBase : IUltEventBase
     {
@@ -38,19 +35,22 @@ namespace UltEvents
         #region Fields and Properties
         /************************************************************************************************************************/
 
+        /// <summary>The number of parameters this event takes.</summary>
         public abstract int ParameterCount { get; }
+
+        /// <summary>Returns the type of one of this event's parameters.</summary>
+        public abstract Type GetParameterType(int index);
 
         /************************************************************************************************************************/
 
         [SerializeField]
-        public List<PersistentCall> _PersistentCalls;
+        internal List<PersistentCall> _PersistentCalls;
 
-        /// <summary>
-        /// The serialized method and parameter details of this event.
-        /// </summary>
+        /// <summary>The serialized method and parameter details of this event.</summary>
         public List<PersistentCall> PersistentCallsList
         {
-            get { return _PersistentCalls; }
+            get => _PersistentCalls ??= new();
+            set => _PersistentCalls = value;
         }
 
         /************************************************************************************************************************/
@@ -76,9 +76,7 @@ namespace UltEvents
         /************************************************************************************************************************/
 
         internal bool HasAnyDynamicCalls()
-        {
-            return DynamicCallsBase != null;
-        }
+            => DynamicCallsBase != null;
 
         /************************************************************************************************************************/
 
@@ -93,12 +91,9 @@ namespace UltEvents
         }
 
         internal int GetDynamicCallInvocationListCount()
-        {
-            if (DynamicCallsBase == null)
-                return 0;
-            else
-                return GetDynamicCallInvocationList().Length;
-        }
+            => DynamicCallsBase == null
+            ? 0
+            : GetDynamicCallInvocationList().Length;
 
         /************************************************************************************************************************/
 #endif
@@ -108,58 +103,45 @@ namespace UltEvents
         #region Operators and Call Registration
         /************************************************************************************************************************/
 
-        /// <summary>Ensures that `e` isn't null and adds `method` to its <see cref="PersistentCallsList"/>.</summary>
-        public static PersistentCall AddPersistentCall<T>(ref T e, Delegate method) where T : UltEventBase, new()
+        /// <summary>Ensures that `ultEvent` isn't null and adds `method` to its <see cref="PersistentCallsList"/>.</summary>
+        public static PersistentCall AddPersistentCall<T>(ref T ultEvent, Delegate method)
+            where T : UltEventBase, new()
         {
-            if (e == null)
-                e = new T();
+            ultEvent ??= new T();
 
-            return e.AddPersistentCall(method);
+            return ultEvent.AddPersistentCall(method);
         }
 
-        /// <summary>Ensures that `e` isn't null and adds `method` to its <see cref="PersistentCallsList"/>.</summary>
-        public static PersistentCall AddPersistentCall<T>(ref T e, Action method) where T : UltEventBase, new()
+        /// <summary>Ensures that `ultEvent` isn't null and adds `method` to its <see cref="PersistentCallsList"/>.</summary>
+        public static PersistentCall AddPersistentCall<T>(ref T ultEvent, Action method)
+            where T : UltEventBase, new()
         {
-            if (e == null)
-                e = new T();
+            ultEvent ??= new T();
 
-            return e.AddPersistentCall(method);
-        }
-
-        /************************************************************************************************************************/
-
-        /// <summary>If `e` isn't null, this method removes `method` from its <see cref="PersistentCallsList"/>.</summary>
-        public static void RemovePersistentCall(ref UltEventBase e, Delegate method)
-        {
-            if (e != null)
-                e.RemovePersistentCall(method);
-        }
-
-        /// <summary>If `e` isn't null, this method removes `method` from its <see cref="PersistentCallsList"/>.</summary>
-        public static void RemovePersistentCall(ref UltEventBase e, Action method)
-        {
-            if (e != null)
-                e.RemovePersistentCall(method);
+            return ultEvent.AddPersistentCall(method);
         }
 
         /************************************************************************************************************************/
 
-        /// <summary>
-        /// Add the specified 'method to the persistent call list.
-        /// </summary>
+        /// <summary>If `ultEvent` isn't null, this method removes `method` from its <see cref="PersistentCallsList"/>.</summary>
+        public static void RemovePersistentCall(ref UltEventBase ultEvent, Delegate method)
+            => ultEvent?.RemovePersistentCall(method);
+
+        /// <summary>If `ultEvent` isn't null, this method removes `method` from its <see cref="PersistentCallsList"/>.</summary>
+        public static void RemovePersistentCall(ref UltEventBase ultEvent, Action method)
+            => ultEvent?.RemovePersistentCall(method);
+
+        /************************************************************************************************************************/
+
+        /// <summary>Adds the specified `method` to the persistent call list.</summary>
         public PersistentCall AddPersistentCall(Delegate method)
         {
-            if (_PersistentCalls == null)
-                _PersistentCalls = new List<PersistentCall>(4);
-
             var call = new PersistentCall(method);
-            _PersistentCalls.Add(call);
+            PersistentCallsList.Add(call);
             return call;
         }
 
-        /// <summary>
-        /// Remove the specified 'method from the persistent call list.
-        /// </summary>
+        /// <summary>Removes the specified `method` from the persistent call list.</summary>
         public void RemovePersistentCall(Delegate method)
         {
             if (_PersistentCalls == null)
@@ -168,7 +150,8 @@ namespace UltEvents
             for (int i = 0; i < _PersistentCalls.Count; i++)
             {
                 var call = _PersistentCalls[i];
-                if (call.GetMethodSafe() == method.Method && ReferenceEquals(call.Target, method.Target))
+                if (call.GetMethodSafe() == method.Method &&
+                    ReferenceEquals(call.Target, method.Target))
                 {
                     _PersistentCalls.RemoveAt(i);
                     return;
@@ -187,14 +170,12 @@ namespace UltEvents
         {
             // A larger array would actually work fine, but it probably still means something is wrong.
             if (parameters.Length != ParameterCount)
-                throw new ArgumentException("Invalid parameter count " +
-                     parameters.Length + " should be " + ParameterCount);
+                throw new ArgumentException(
+                    $"Invalid parameter count {parameters.Length} should be {ParameterCount}");
 
             CacheParameters(parameters);
             InvokePersistentCalls();
-            var dynamicCalls = DynamicCallsBase;
-            if (dynamicCalls != null)
-                dynamicCalls.DynamicInvoke(parameters);
+            DynamicCallsBase?.DynamicInvoke(parameters);
         }
 
         /************************************************************************************************************************/
@@ -229,16 +210,19 @@ namespace UltEvents
         #region Linked Value Cache (Parameters and Returned Values)
         /************************************************************************************************************************/
 
-        private static readonly List<object> LinkedValueCache = new List<object>();
-        private static int _ParameterOffset;
-        private static int _ReturnValueOffset;
+        private static readonly List<object>
+            LinkedValueCache = new();
+
+        private static int
+            _ParameterOffset;
+
+        private static int
+            _ReturnValueOffset;
 
         /************************************************************************************************************************/
 
         internal static void UpdateLinkedValueOffsets()
-        {
-            _ParameterOffset = _ReturnValueOffset = LinkedValueCache.Count;
-        }
+            => _ParameterOffset = _ReturnValueOffset = LinkedValueCache.Count;
 
         /************************************************************************************************************************/
 
@@ -265,21 +249,15 @@ namespace UltEvents
         /************************************************************************************************************************/
 
         internal static int ReturnedValueCount
-        {
-            get { return LinkedValueCache.Count - _ReturnValueOffset; }
-        }
+            => LinkedValueCache.Count - _ReturnValueOffset;
 
         /************************************************************************************************************************/
 
         internal static object GetParameterValue(int index)
-        {
-            return LinkedValueCache[_ParameterOffset + index];
-        }
+            => LinkedValueCache[_ParameterOffset + index];
 
         internal static object GetReturnedValue(int index)
-        {
-            return LinkedValueCache[_ReturnValueOffset + index];
-        }
+            => LinkedValueCache[_ReturnValueOffset + index];
 
         /************************************************************************************************************************/
         #endregion
@@ -288,13 +266,10 @@ namespace UltEvents
 #if UNITY_EDITOR
         /************************************************************************************************************************/
 
-        /// <summary>The type of each of this event's parameters.</summary>
-        public abstract Type[] ParameterTypes { get; }
-
-        /************************************************************************************************************************/
-
         private static readonly Dictionary<Type, ParameterInfo[]>
-            EventTypeToParameters = new Dictionary<Type, ParameterInfo[]>();
+            EventTypeToParameters = new();
+
+        private static Type[] _CachedTypes = Type.EmptyTypes;
 
         internal ParameterInfo[] Parameters
         {
@@ -305,7 +280,14 @@ namespace UltEvents
                 ParameterInfo[] parameters;
                 if (!EventTypeToParameters.TryGetValue(type, out parameters))
                 {
-                    var invokeMethod = type.GetMethod("Invoke", ParameterTypes);
+                    var parameterCount = ParameterCount;
+                    if (_CachedTypes.Length != parameterCount)
+                        _CachedTypes = new Type[parameterCount];
+
+                    for (int i = 0; i < parameterCount; i++)
+                        _CachedTypes[i] = GetParameterType(i);
+
+                    var invokeMethod = type.GetMethod("Invoke", _CachedTypes);
                     if (invokeMethod == null || invokeMethod.DeclaringType == typeof(UltEvent) ||
                         invokeMethod.DeclaringType.Name.StartsWith(Names.UltEvent.Class + "`"))
                     {
@@ -326,7 +308,7 @@ namespace UltEvents
         /************************************************************************************************************************/
 
         private static readonly Dictionary<Type, string>
-            EventTypeToParameterString = new Dictionary<Type, string>();
+            EventTypeToParameterString = new();
 
         internal string ParameterString
         {
@@ -337,7 +319,8 @@ namespace UltEvents
                 string parameters;
                 if (!EventTypeToParameterString.TryGetValue(type, out parameters))
                 {
-                    if (ParameterTypes.Length == 0)
+                    var parameterCount = ParameterCount;
+                    if (parameterCount == 0)
                     {
                         parameters = " ()";
                     }
@@ -348,12 +331,12 @@ namespace UltEvents
                         var text = new StringBuilder();
 
                         text.Append(" (");
-                        for (int i = 0; i < ParameterTypes.Length; i++)
+                        for (int i = 0; i < parameterCount; i++)
                         {
                             if (i > 0)
                                 text.Append(", ");
 
-                            text.Append(ParameterTypes[i].GetNameCS(false));
+                            text.Append(GetParameterType(i).GetNameCS(false));
 
                             if (invokeMethodParameters != null)
                             {
@@ -383,9 +366,7 @@ namespace UltEvents
         /// </summary>
         public void Clear()
         {
-            if (_PersistentCalls != null)
-                _PersistentCalls.Clear();
-
+            _PersistentCalls?.Clear();
             DynamicCallsBase = null;
         }
 
@@ -395,12 +376,8 @@ namespace UltEvents
         /// Returns true if this event has any <see cref="PersistentCallsList"/> or <see cref="DynamicCallsBase"/> registered.
         /// </summary>
         public bool HasCalls
-        {
-            get
-            {
-                return (_PersistentCalls != null && _PersistentCalls.Count > 0) || DynamicCallsBase != null;
-            }
-        }
+            => (_PersistentCalls != null && _PersistentCalls.Count > 0)
+            || DynamicCallsBase != null;
 
         /************************************************************************************************************************/
 
@@ -414,7 +391,7 @@ namespace UltEvents
             else
             {
                 if (_PersistentCalls == null)
-                    _PersistentCalls = new List<PersistentCall>();
+                    _PersistentCalls = new();
                 else
                     _PersistentCalls.Clear();
 
@@ -449,7 +426,10 @@ namespace UltEvents
             text.Append(GetType().GetNameCS());
 
             text.Append(": PersistentCalls=");
-            UltEventUtils.AppendDeepToString(text, _PersistentCalls.GetEnumerator(), "\n    ");
+            if (_PersistentCalls != null)
+                UltEventUtils.AppendDeepToString(text, _PersistentCalls.GetEnumerator(), "\n    ");
+            else
+                text.Append("null");
 
             text.Append("\n    DynamicCalls=");
 #if UNITY_EDITOR

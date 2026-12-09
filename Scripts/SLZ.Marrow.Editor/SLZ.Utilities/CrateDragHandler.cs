@@ -409,7 +409,6 @@ namespace SLZ.Utilities
                         instantiation.transform.SetAsLastSibling();
                     }
 
-                    Debug.Log("Case 1");
                     return;
                 }
 
@@ -422,7 +421,6 @@ namespace SLZ.Utilities
                         instantiation.transform.SetAsLastSibling();
                     }
 
-                    Debug.Log("Case 2");
                     return;
                 }
 
@@ -437,7 +435,6 @@ namespace SLZ.Utilities
                         instantiation.transform.SetAsFirstSibling();
                     }
 
-                    Debug.Log("Case 3");
                     return;
                 }
 
@@ -457,7 +454,6 @@ namespace SLZ.Utilities
                         instantiation.transform.SetSiblingIndex(index + 1);
                     }
 
-                    Debug.Log("Case 4");
                     return;
                 }
             }

@@ -327,26 +327,6 @@ namespace SLZ.MarrowEditor
             GameObject go = CrateSpawner.EditorCreateCrateSpawner();
             GameObjectUtility.SetParentAndAlign(go, menuCommand.context as GameObject);
             Selection.activeObject = go;
-            bool overlayShown = false;
-            bool overlayCollapsed = false;
-            AWSpawnerOverlayToolbar.DoWithInstances(instance => overlayShown = instance.displayed);
-            AWSpawnerOverlayToolbar.DoWithInstances(instance => overlayCollapsed = instance.collapsed);
-            if (overlayShown == false)
-            {
-                if (UnityEngine.Object.FindObjectsOfType<CrateSpawner>().Length == 1)
-                {
-                    AWSpawnerOverlayToolbar.DoWithInstances(instance => instance.displayed = true);
-                    AWSpawnerOverlayToolbar.DoWithInstances(instance => instance.collapsed = false);
-                }
-            }
-
-            if (overlayCollapsed == true)
-            {
-                if (UnityEngine.Object.FindObjectsOfType<CrateSpawner>().Length == 1)
-                {
-                    AWSpawnerOverlayToolbar.DoWithInstances(instance => instance.collapsed = false);
-                }
-            }
         }
 
         private static void ShowInChunkSceneWarning(CrateSpawner crateSpawner)

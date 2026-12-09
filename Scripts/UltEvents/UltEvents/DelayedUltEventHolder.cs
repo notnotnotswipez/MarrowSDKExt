@@ -43,6 +43,14 @@ namespace UltEvents
                 StartCoroutine(DelayedInvoke());
         }
 
+        //Added by Cam
+        /// <summary>If the condition is true, waits for <see cref="Delay"/> seconds then calls Event.Invoke().</summary>
+        public override void InvokeIf(bool condition)
+        {
+            if (condition)
+                Invoke();
+        }
+
         /************************************************************************************************************************/
 
         private IEnumerator DelayedInvoke()

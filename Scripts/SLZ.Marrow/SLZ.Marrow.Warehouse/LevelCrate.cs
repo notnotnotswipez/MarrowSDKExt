@@ -60,7 +60,7 @@ namespace SLZ.Marrow.Warehouse
         public List<MarrowScene> EditorScenes => _editorScenes;
 
 #if UNITY_EDITOR
-        private string CURSED_SCENE_GUID = "99c9720ab356a0642a771bea13969a05";
+        private string CURSED_SCENE_GUID = "9fc0d4010bbf28b4594072e72b8655ab";
         [ContextMenu("Validate Scene Guid")]
         public void ValidateSceneGUID()
         {
