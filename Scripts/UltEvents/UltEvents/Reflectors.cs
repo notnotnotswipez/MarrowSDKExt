@@ -1,4 +1,4 @@
-// UltEvents // https://kybernetik.com.au/ultevents // Copyright 2021-2024 Kybernetik //
+﻿// UltEvents // https://kybernetik.com.au/ultevents // Copyright 2021-2024 Kybernetik //
 
 #pragma warning disable CS1591 // Missing XML comment for publicly visible type or member.
 
@@ -31,14 +31,18 @@ namespace UltEvents
 
         public static object Invoke(MethodInfo method, object target, object[] parameters)
         {
-            if (!Blacklist.IsAllowed(method.DeclaringType, false) && method != getFieldInfoMethod)
+            if (!Blacklist.IsAllowed(method.DeclaringType, false))
             {
                 //Hotfix by Cam, detour / allow particular small ways older mods used now blacklisted entries for specific operations, related to field manipulation
-                if (method == fieldInfoGetValueMethod)
+                if(method == getFieldInfoMethod)
+				{
+					return GetField((Type)target, (string)parameters[0]);
+				}
+				else if (method == fieldInfoGetValueMethod)
                 {
                     return GetFieldValue((FieldInfo)target, parameters[0]);
                 }
-                if (method == fieldInfoSetValueMethod)
+                else if (method == fieldInfoSetValueMethod)
                 {
                     SetFieldValue((FieldInfo)target, parameters[0], parameters[1]);
                     return null;
@@ -115,12 +119,18 @@ namespace UltEvents
 
         public static object GetFieldValue(FieldInfo field, object obj)
         {
+            if(!Blacklist.IsAllowed(field.DeclaringType))
+                return null;
+
             return field.GetValue(obj);
         }
 
         public static void SetFieldValue(FieldInfo field, object obj, object value)
         {
-            field.SetValue(obj, value);
+			if(!Blacklist.IsAllowed(field.DeclaringType))
+				return;
+
+			field.SetValue(obj, value);
         }
 
         private static Dictionary<string, Type> typeCache = new();

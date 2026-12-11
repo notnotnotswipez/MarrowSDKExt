@@ -44,6 +44,7 @@ namespace UltEvents
             "System.UIntPtr",
             "System.Type",
             "System.TypedReference",
+			"UltEvents.ArrayCache`1[[System.Type, mscorlib, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089]]",
             "UltEvents.Blacklist", //No evil allowed
             "UltEvents.PersistentArgument",
             "UltEvents.PersistentCall",
@@ -60,6 +61,7 @@ namespace UltEvents
             "UnityEngine.Application",
             "UnityEngine.Cursor",
             "UnityEngine.Device.Application",
+            "UnityEngine.GL",
             "UnityEngine.HotReloadDeserializer",
             "UnityEngine.Jobs.TransformAccessArray",
             "UnityEngine.Mesh+MeshData",
